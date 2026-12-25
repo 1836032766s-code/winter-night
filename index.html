@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#040812" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Christmas</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308162a'/%3E%3Cpolygon points='32,6 35,14 44,14 37,19 39,27 32,22 25,27 27,19 20,14 29,14' fill='%23ffd966'/%3E%3Cpolygon points='32,18 46,35 39,35 50,49 14,49 25,35 18,35' fill='%232bb673'/%3E%3Crect x='28' y='49' width='8' height='8' rx='2' fill='%239b5d34'/%3E%3Ccircle cx='28' cy='31' r='2.2' fill='%23ffd966'/%3E%3Ccircle cx='37' cy='39' r='2.2' fill='%23ff5e6c'/%3E%3Ccircle cx='25' cy='43' r='2.2' fill='%23fff1b8'/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-d0G0Zcyi.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-C6vQCzYZ.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-DIbqC_Qt.css">
+</head>
+<body class="stage-welcome">
+  <div id="app">
+    <div id="scene-container" aria-label="3D 冬夜星林与圣诞之树互动场景"></div>
+    <canvas id="meteor-calligraphy-canvas" class="meteor-calligraphy-canvas" aria-hidden="true"></canvas>
+
+    <!-- 极淡收起祝福文字链接（无厚重边框） -->
+    <button class="blessing-collapse-btn hidden" id="btn-hide-blessing" title="收起星空祝福">
+      <span>收起</span>
+      <span class="collapse-x">×</span>
+    </button>
+
+    <!-- 星夜花海游戏风开场（全屏任意点击/按键触发化蝶转场入林） -->
+    <div class="welcome-veil" id="welcome-veil" role="button" tabindex="0" aria-label="点击任意处或按任意键以继续">
+      <button class="whisper-pill welcome-skip-btn" id="btn-welcome-skip" title="跳过开场直达空地">跳过</button>
+      <div class="welcome-mystic">
+        <span class="welcome-script">Winter Night</span>
+        <p class="welcome-press-hint" id="btn-enter-tree">
+          <span class="press-star">✦</span>
+          <span>点击任意处或按任意键以继续</span>
+          <span class="press-star">✦</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- 暗夜追踪圣诞老人踪迹引导 HUD（仅在 prologue 阶段显现） -->
+    <div class="prologue-hud" id="prologue-hud" aria-label="密林追踪引导">
+      <button class="whisper-pill prologue-skip-btn" id="btn-skip-prologue" title="跳过暗林序章">
+        <span>跳过</span>
+      </button>
+
+      <div class="prologue-whisper" id="prologue-whisper" aria-live="polite"></div>
+
+      <div class="prologue-guide" id="prologue-guide">
+        <div class="prologue-progress-track" aria-hidden="true">
+          <div class="prologue-progress-fill" id="prologue-progress-fill"></div>
+        </div>
+        <p class="prologue-hint" id="prologue-hint">长按屏幕或按住 ↑ / W，顺着微光前行</p>
+      </div>
+    </div>
+
+    <!-- 拨林见巨型万年树根与虚幻蓝树后的极简点亮入口 -->
+    <div class="clearing-hud" id="clearing-hud" aria-label="点亮圣诞之夜">
+      <button class="mystic-btn mystic-ignite-btn" id="btn-ignite-phantom">
+        <span class="mystic-star">✦</span>
+        <span>点亮圣诞之夜</span>
+      </button>
+    </div>
+
+    <!-- 右上角极简轻雾角标（仅音乐 + 收纳菜单，零遮挡、零杂乱） -->
+    <div class="whisper-corner" id="whisper-corner">
+      <button class="whisper-pill whisper-music-pill" id="btn-music" title="背景音乐 · Christmas List">
+        <span class="whisper-note" id="icon-music">♪</span>
+      </button>
+      <button class="whisper-icon-btn" id="btn-menu-toggle" aria-label="更多选项" aria-expanded="false" title="更多选项">
+        <span>⋯</span>
+      </button>
+
+      <!-- 轻雾收纳菜单（默认隐藏，点击 ⋯ 轻巧展开） -->
+      <div class="more-menu hidden" id="more-menu" role="menu">
+        <button class="menu-item hidden" id="btn-show-blessing" role="menuitem">
+          <span class="menu-icon">✦</span>
+          <span>展开星空祝福</span>
+        </button>
+        <button class="menu-item hidden" id="menu-toggle-pink" role="menuitem">
+          <span class="menu-icon" id="menu-pink-icon">🎄</span>
+          <span id="menu-pink-label">切换暖金圣树</span>
+        </button>
+        <button class="menu-item" id="btn-scene" role="menuitem">
+          <span class="menu-icon" id="icon-scene">🌌</span>
+          <span id="label-scene">背景 · 丝绒星夜</span>
+        </button>
+        <button class="menu-item" id="btn-morph" role="menuitem">
+          <span class="menu-icon" id="icon-morph">✨</span>
+          <span id="label-morph">形态 · 圣树</span>
+        </button>
+        <div class="menu-divider"></div>
+        <button class="menu-item" id="btn-photos" role="menuitem">
+          <span class="menu-icon">🖼️</span>
+          <span>照片相册</span>
+        </button>
+        <button class="menu-item" id="btn-snapshot" role="menuitem">
+          <span class="menu-icon">📸</span>
+          <span>导出明信片</span>
+        </button>
+        <button class="menu-item" id="btn-mobile-qr" role="menuitem">
+          <span class="menu-icon">📱</span>
+          <span>手机扫码</span>
+        </button>
+        <div class="menu-divider"></div>
+        <button class="menu-item" id="btn-replay-prologue" role="menuitem">
+          <span class="menu-icon">🌲</span>
+          <span>重走暗林</span>
+        </button>
+        <button class="menu-item" id="btn-replay-ceremony" role="menuitem">
+          <span class="menu-icon">🎬</span>
+          <span>重看点亮</span>
+        </button>
+        <button class="menu-item hidden" id="btn-replay-pink" role="menuitem">
+          <span class="menu-icon">🌸</span>
+          <span>重看粉晶终章</span>
+        </button>
+        <button class="menu-item" id="btn-quality" role="menuitem">
+          <span class="menu-icon" id="icon-quality">⚡</span>
+          <span id="label-quality">画质 · 高清</span>
+        </button>
+        <button class="menu-item" id="btn-pure-mode" role="menuitem">
+          <span class="menu-icon">✦</span>
+          <span>纯享模式</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 极少触发的轻提示容器（仅用于复制链接/上传/错误确认，日常互动零弹窗） -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- 底部唯一轻雾情境胶囊：第二段显示礼盒进度，第三段显示暖金/粉晶一键互切 -->
+    <button class="stage-pill" id="stage-pill">
+      <span id="stage-pill-text">🎁 树下礼盒 · 0 / 5</span>
+    </button>
+
+    <!-- 纯享模式微弱恢复入口 -->
+    <button class="restore-hud-btn hidden" id="btn-restore-hud">轻触恢复</button>
+
+    <!-- 背景音乐抽屉（点击右上角 ♪ 展开，默认单曲循环 / 支持添加歌曲） -->
+    <div class="modal-backdrop hidden" id="music-drawer-backdrop">
+      <section class="glass-modal music-modal" role="dialog" aria-label="背景音乐播放器">
+        <div class="modal-header">
+          <div>
+            <h2>背景音乐</h2>
+            <p class="modal-sub" id="music-drawer-sub">单曲循环播放 · 支持添加本地歌曲</p>
+          </div>
+          <button class="modal-close" data-close="music-drawer-backdrop">✕</button>
+        </div>
+
+        <div class="now-playing-box">
+          <div class="now-playing-top">
+            <div>
+              <span class="np-eyebrow">NOW PLAYING</span>
+              <h3 id="np-title">Christmas List - Anson Seabra</h3>
+            </div>
+            <div class="np-transport">
+              <button class="ghost-btn" id="btn-np-prev" title="上一首">⏮</button>
+              <button class="primary-btn np-play-btn" id="btn-np-toggle">⏸ 暂停</button>
+              <button class="ghost-btn" id="btn-np-next" title="下一首">⏭</button>
+            </div>
+          </div>
+
+          <div class="np-progress-row">
+            <span id="np-cur-time">00:00</span>
+            <input type="range" id="range-seek" min="0" max="1000" value="0" />
+            <span id="np-dur-time">03:21</span>
+          </div>
+
+          <div class="np-bottom-row">
+            <label class="volume-pill" title="调节音乐音量">
+              <span>🔊 音量</span>
+              <input type="range" id="range-volume" min="0" max="1" step="0.02" value="0.72" />
+            </label>
+            <input type="file" id="audio-file-input" accept="audio/*" hidden />
+            <button class="ghost-btn" id="btn-upload-audio">＋ 添加歌曲</button>
+          </div>
+        </div>
+
+        <div class="playlist-scroll" id="playlist-list"></div>
+      </section>
+    </div>
+
+    <!-- 照片相册抽屉（仅在 ⋯ 菜单中打开） -->
+    <div class="modal-backdrop hidden" id="photo-drawer-backdrop">
+      <section class="glass-modal drawer-modal" role="dialog" aria-label="照片相册管理">
+        <div class="modal-header">
+          <div>
+            <h2>环绕照片相册</h2>
+            <p class="modal-sub" id="storage-mode-hint">本地永久保存 · 刷新不丢失</p>
+          </div>
+          <button class="modal-close" data-close="photo-drawer-backdrop">✕</button>
+        </div>
+
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="photo-file-input" accept="image/*" multiple hidden />
+          <button class="primary-btn" id="btn-pick-photos">＋ 上传照片</button>
+          <p class="upload-tip">自动裁剪为发光圆形照片球，支持多选与拖拽</p>
+        </div>
+
+        <div class="settings-strip">
+          <label class="toggle-row">
+            <input type="checkbox" id="chk-include-defaults" />
+            <span>保留内置插画球</span>
+          </label>
+          <label class="range-row">
+            <span>数量 <strong id="orb-count-val">18</strong></span>
+            <input type="range" id="range-orb-count" min="6" max="32" step="1" value="18" />
+          </label>
+        </div>
+
+        <div class="photo-grid" id="photo-grid"></div>
+
+        <div class="drawer-footer">
+          <button class="ghost-btn" id="btn-edit-wish">🎁 自定义压轴礼盒</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 照片放大柔光预览 -->
+    <div class="modal-backdrop hidden" id="lightbox-backdrop">
+      <div class="lightbox-card" id="lightbox-card" role="dialog" aria-label="照片放大预览">
+        <button class="lightbox-close" id="btn-lightbox-close" aria-label="关闭">✕</button>
+        <div class="lightbox-frame">
+          <img id="lightbox-img" alt="冬日回忆照片" />
+          <div class="lightbox-ring"></div>
+        </div>
+        <div class="lightbox-meta">
+          <p id="lightbox-caption"></p>
+          <span id="lightbox-index">1 / 12</span>
+        </div>
+        <div class="lightbox-nav">
+          <button class="ghost-btn" id="btn-prev-photo">←</button>
+          <button class="ghost-btn" id="btn-slideshow">▶ 自动放映</button>
+          <button class="ghost-btn" id="btn-next-photo">→</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 树下礼盒轻盈诗笺卡（极简通透，无厚重黑框与多余按钮） -->
+    <div class="modal-backdrop wish-backdrop hidden" id="wish-backdrop">
+      <section class="glass-modal wish-modal" role="dialog" aria-label="树下礼盒">
+        <button class="lightbox-close" data-close="wish-backdrop" aria-label="关闭">✕</button>
+        <div class="wish-art-wrap">
+          <img class="wish-art" id="wish-art" alt="冬日礼盒插画" />
+          <div class="wish-art-ring"></div>
+        </div>
+        <span class="wish-eyebrow" id="wish-eyebrow">雪夜小麋鹿 · 1 / 5</span>
+        <p class="wish-text" id="wish-text"></p>
+        <div class="wish-dots" id="wish-dots"></div>
+        <div class="wish-actions">
+          <button class="primary-btn" id="btn-next-wish">拆下一个礼盒</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 手机扫码观看弹窗（仅在 ⋯ 菜单中打开） -->
+    <div class="modal-backdrop hidden" id="qr-backdrop">
+      <section class="glass-modal qr-modal" role="dialog" aria-label="手机扫码查看">
+        <div class="modal-header">
+          <div>
+            <h2>手机扫码一起看</h2>
+            <p class="modal-sub">确保手机与电脑在同一 Wi-Fi 下</p>
+          </div>
+          <button class="modal-close" data-close="qr-backdrop">✕</button>
+        </div>
+
+        <div class="qr-body">
+          <div class="qr-canvas-wrap">
+            <canvas id="qr-canvas" width="210" height="210"></canvas>
+          </div>
+          <div class="qr-url-row">
+            <code id="qr-url-text">正在获取地址…</code>
+            <button class="ghost-btn" id="btn-copy-url">复制</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 初始加载遮罩 -->
+    <div class="loading-overlay" id="loading-overlay">
+      <div class="loading-spinner"></div>
+      <p>正在唤醒冬夜星林…</p>
+    </div>
+  </div>
+
+</body>
+</html>
